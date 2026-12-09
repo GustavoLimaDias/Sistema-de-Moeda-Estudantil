@@ -1,0 +1,163 @@
+// Visão geral – controle do ciclo de vida do resgate (State) – Sistema de Moeda Estudantil, Release 3 (Lab05S01)
+// Gerado por docs/entrega/scripts/gerar_diagramas_lab05.py
+digraph VisaoResgate {
+  graph [fontname="Helvetica", fontsize=13, rankdir=TB, pad=0.3, newrank=true, compound=true , nodesep=0.35, ranksep=0.34, splines=spline];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=10.5, color="#404040", fontcolor="#1B2333", arrowsize=0.7];
+  subgraph cluster_frame {
+    label=<<TABLE BORDER="0" CELLPADDING="2"><TR><TD BORDER="1" SIDES="RB" COLOR="#2F5597"><B> sd </B></TD><TD ALIGN="LEFT"><B>  Visão geral – controle do ciclo de vida do resgate (State)</B></TD></TR></TABLE>>;
+    labeljust=l; color="#2F5597"; penwidth=1.4; margin=18;
+    subgraph cluster_alu {
+      label=<<B>Aluno</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_alu [shape=point, style=invis, width=0.01];
+      bot_alu [shape=point, style=invis, width=0.01];
+      i [shape=circle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.22, label="", fixedsize=true];
+      a1 [shape=plaintext, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#B26A00" BGCOLOR="#FFF4E0"><TR><TD ALIGN="LEFT" BORDER="1" SIDES="RB" COLOR="#B26A00"><B>ref</B></TD><TD WIDTH="10"></TD></TR><TR><TD COLSPAN="2" CELLPADDING="6">SD07 Consultar vantagens</TD></TR></TABLE>>];
+      a2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Solicitar resgate<BR/>da vantagem>];
+      a3 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<Exibir erro<BR/>(HTTP 422)>];
+      ff1 [shape=circle, style=filled, fillcolor="#FFFFFF", color="#1B2333", width=0.2, fixedsize=true, label="✕", fontsize=11];
+      a4 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Desistir do cupom<BR/>(ou empresa recusa)>];
+    }
+    subgraph cluster_emp {
+      label=<<B>Empresa parceira</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_emp [shape=point, style=invis, width=0.01];
+      bot_emp [shape=point, style=invis, width=0.01];
+      e1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Conferir código<BR/>apresentado pelo aluno>];
+    }
+    subgraph cluster_ctl {
+      label=<<B>Controller + TransacaoService</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_ctl [shape=point, style=invis, width=0.01];
+      bot_ctl [shape=point, style=invis, width=0.01];
+      c1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Validar vantagem ativa<BR/>e saldo (lock pessimista)>];
+      d1 [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">válido?</FONT>>];
+      c2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<cancelarResgate(codigo,<BR/>solicitante, motivo)>];
+      m1 [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true];
+      f [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    }
+    subgraph cluster_res {
+      label=<<B>ResgateVantagem<BR/>(contexto) + EstadoResgate</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_res [shape=point, style=invis, width=0.01];
+      bot_res [shape=point, style=invis, width=0.01];
+      r1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<new ResgateVantagem()<BR/>estado = Solicitado<BR/>(debita o custo)>];
+      r2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<estado.emitirCupom(ctx)<BR/>→ Aguardando utilização>];
+      m0 [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">próximo evento</FONT>>];
+      r3 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<estado.confirmar(ctx, empresa)>];
+      d2 [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">dentro do prazo?</FONT>>];
+      r4 [shape=box, style="rounded,filled", fillcolor="#EAF5EA", color="#2E7D32", fontsize=11, margin="0.12,0.06", label=<→ Confirmado>];
+      r5 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<estado.cancelar(ctx, solicitante)>];
+      d3 [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">transição<BR/>permitida?</FONT>>];
+      r6 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<TransicaoInvalidaException → 422<BR/>(Confirmado, Cancelado, Expirado)>];
+      r7 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<→ Cancelado<BR/>+ estorno (F3)>];
+      r8 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<estado.expirar(ctx)<BR/>→ Expirado>];
+    }
+    subgraph cluster_job {
+      label=<<B>ExpiracaoResgateJob</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_job [shape=point, style=invis, width=0.01];
+      bot_job [shape=point, style=invis, width=0.01];
+      j1 [shape=cds, style=filled, fillcolor="#FFF4E0", color="#B26A00", fontsize=11, label=<todo dia 00:10>];
+      j2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Buscar cupons Aguardando<BR/>com dataExpiracao &lt; hoje>];
+    }
+    subgraph cluster_not {
+      label=<<B>NotificacaoService</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_not [shape=point, style=invis, width=0.01];
+      bot_not [shape=point, style=invis, width=0.01];
+      n1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Emails: cupom ao aluno<BR/>e aviso à empresa>];
+      n2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Emails de<BR/>cancelamento>];
+      n3 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Email de expiração<BR/>ao aluno>];
+    }
+    { rank=same; top_alu top_emp top_ctl top_res top_job top_not }
+    { rank=same; bot_alu bot_emp bot_ctl bot_res bot_job bot_not }
+    top_alu -> top_emp [style=invis, weight=10];
+    bot_alu -> bot_emp [style=invis, weight=10];
+    top_emp -> top_ctl [style=invis, weight=10];
+    bot_emp -> bot_ctl [style=invis, weight=10];
+    top_ctl -> top_res [style=invis, weight=10];
+    bot_ctl -> bot_res [style=invis, weight=10];
+    top_res -> top_job [style=invis, weight=10];
+    bot_res -> bot_job [style=invis, weight=10];
+    top_job -> top_not [style=invis, weight=10];
+    bot_job -> bot_not [style=invis, weight=10];
+    { rank=same; i }
+    { rank=same; a1 }
+    { rank=same; a2 c1 }
+    { rank=same; d1 a3 r1 }
+    { rank=same; ff1 r2 n1 }
+    { rank=same; m0 }
+    { rank=same; e1 a4 j1 }
+    { rank=same; r3 c2 j2 }
+    { rank=same; d2 }
+    { rank=same; r4 }
+    { rank=same; r5 }
+    { rank=same; d3 }
+    { rank=same; r6 }
+    { rank=same; r7 n2 }
+    { rank=same; r8 n3 }
+    { rank=same; m1 }
+    { rank=same; f }
+    top_alu -> i [style=invis, weight=4];
+    i -> a1 [style=invis, weight=4];
+    a1 -> a2 [style=invis, weight=4];
+    a2 -> a3 [style=invis, weight=4];
+    a3 -> ff1 [style=invis, weight=4];
+    ff1 -> a4 [style=invis, weight=4];
+    a4 -> bot_alu [style=invis, weight=4];
+    top_emp -> e1 [style=invis, weight=4];
+    e1 -> bot_emp [style=invis, weight=4];
+    top_ctl -> c1 [style=invis, weight=4];
+    c1 -> d1 [style=invis, weight=4];
+    d1 -> c2 [style=invis, weight=4];
+    c2 -> m1 [style=invis, weight=4];
+    m1 -> f [style=invis, weight=4];
+    f -> bot_ctl [style=invis, weight=4];
+    top_res -> r1 [style=invis, weight=4];
+    r1 -> r2 [style=invis, weight=4];
+    r2 -> m0 [style=invis, weight=4];
+    m0 -> r3 [style=invis, weight=4];
+    r3 -> d2 [style=invis, weight=4];
+    d2 -> r4 [style=invis, weight=4];
+    r4 -> r5 [style=invis, weight=4];
+    r5 -> d3 [style=invis, weight=4];
+    d3 -> r6 [style=invis, weight=4];
+    r6 -> r7 [style=invis, weight=4];
+    r7 -> r8 [style=invis, weight=4];
+    r8 -> bot_res [style=invis, weight=4];
+    top_job -> j1 [style=invis, weight=4];
+    j1 -> j2 [style=invis, weight=4];
+    j2 -> bot_job [style=invis, weight=4];
+    top_not -> n1 [style=invis, weight=4];
+    n1 -> n2 [style=invis, weight=4];
+    n2 -> n3 [style=invis, weight=4];
+    n3 -> bot_not [style=invis, weight=4];
+    i -> a1;
+    a1 -> a2;
+    a2 -> c1 [xlabel=<POST …/resgates>];
+    c1 -> d1;
+    d1 -> a3 [xlabel=<[não] >];
+    a3 -> ff1;
+    d1 -> r1 [xlabel=< [sim]>];
+    r1 -> r2;
+    r2 -> n1 [xlabel=<após commit>];
+    r2 -> m0;
+    m0 -> e1 [xlabel=<[aluno apresenta<BR/>cupom] >];
+    e1 -> r3 [xlabel=<POST …/conferir>];
+    r3 -> d2;
+    d2 -> r4 [xlabel=<[sim] >];
+    d2 -> r8 [xlabel=< [não]>];
+    m0 -> a4 [xlabel=<[desistência] >];
+    a4 -> c2;
+    c2 -> r5;
+    r5 -> d3;
+    d3 -> r6 [xlabel=<[não] >];
+    d3 -> r7 [xlabel=< [sim]>];
+    m0 -> j1 [xlabel=< [prazo vence]>];
+    j1 -> j2;
+    j2 -> r8 [xlabel=<para cada cupom>];
+    r7 -> n2;
+    r8 -> n3;
+    r4 -> m1;
+    r6 -> m1;
+    n2 -> m1;
+    n3 -> m1;
+    m1 -> f;
+  }
+}

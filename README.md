@@ -1,7 +1,26 @@
-# Sistema de Moeda Estudantil · Release 2 (Lab04S01)
+# Sistema de Moeda Estudantil · Release 3 (Lab05S01)
 
-Laboratório 4 de Projeto de Software (PUC Minas, Engenharia de Software, 2º/2026, Profa. Milena Menezes Adão).
+Laboratório 5 de Laboratório de Desenvolvimento de Software (PUC Minas, Engenharia de Software, 2º/2026, Profa. Milena Menezes Adão).
 Integrante: **Gustavo Lima Dias**
+
+## Release 3 – Lab05S01 (padrões de projeto) · branch `release-3`
+
+Funcionalidades avançadas escolhidas, com problema de projeto, padrões GRASP e GoF justificados e integração com a
+arquitetura MVC existente:
+
+| # | Funcionalidade (enunciado) | Padrão GoF | GRASP principais | Diagrama de estados | Diagrama de visão geral |
+|---|---|---|---|---|---|
+| F1 | 2.3 Controle do ciclo de vida dos resgates | State | Polimorfismo, Especialista, Variações Protegidas, Controlador | [`ResgateVantagem`](docs/uml/release3/f1_ciclo_resgate/estados_resgate.png) | [fluxo](docs/uml/release3/f1_ciclo_resgate/visao_geral_resgate.png) |
+| F2 | 2.4 Emissão de cupons e comprovantes | Factory Method | Criador, Invenção Pura, Polimorfismo, Indireção | [`DocumentoResgate`](docs/uml/release3/f2_emissao_documentos/estados_documento.png) | [fluxo](docs/uml/release3/f2_emissao_documentos/visao_geral_emissao.png) |
+| F3 | 2.6 Histórico e reversão de operações | Command | Controlador, Indireção, Invenção Pura, Especialista, Criador | [`RegistroOperacao`](docs/uml/release3/f3_historico_operacoes/estados_operacao.png) | [fluxo](docs/uml/release3/f3_historico_operacoes/visao_geral_operacoes.png) |
+
+- Documento completo: [`docs/entrega/RELATORIO_Lab05S01.md`](docs/entrega/RELATORIO_Lab05S01.md) ·
+  PDF: [`docs/entrega/Lab05S01_Moeda_Estudantil.pdf`](docs/entrega/Lab05S01_Moeda_Estudantil.pdf)
+- Diagramas (fonte `.dot` + `.png`, inclusive um diagrama de classes por padrão): [`docs/uml/release3`](docs/uml/release3)
+- Regerar: `python docs/entrega/scripts/gerar_diagramas_lab05.py .` (Graphviz) e
+  `python docs/entrega/scripts/gerar_pdf_lab05.py .` (`pip install markdown` + Chrome)
+
+O sistema em produção e as instruções abaixo continuam os da Release 2.
 
 Professores reconhecem o mérito dos alunos com moedas virtuais. Os alunos trocam essas moedas por vantagens
 oferecidas por empresas parceiras e recebem um cupom com código para a troca presencial.

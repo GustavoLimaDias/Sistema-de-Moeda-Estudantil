@@ -1,0 +1,166 @@
+// Visão geral – emissão de cupons e comprovantes (Factory Method) – Sistema de Moeda Estudantil, Release 3 (Lab05S01)
+// Gerado por docs/entrega/scripts/gerar_diagramas_lab05.py
+digraph VisaoEmissao {
+  graph [fontname="Helvetica", fontsize=13, rankdir=TB, pad=0.3, newrank=true, compound=true , nodesep=0.35, ranksep=0.34, splines=spline];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=10.5, color="#404040", fontcolor="#1B2333", arrowsize=0.7];
+  subgraph cluster_frame {
+    label=<<TABLE BORDER="0" CELLPADDING="2"><TR><TD BORDER="1" SIDES="RB" COLOR="#2F5597"><B> sd </B></TD><TD ALIGN="LEFT"><B>  Visão geral – emissão de cupons e comprovantes (Factory Method)</B></TD></TR></TABLE>>;
+    labeljust=l; color="#2F5597"; penwidth=1.4; margin=18;
+    subgraph cluster_alu {
+      label=<<B>Aluno</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_alu [shape=point, style=invis, width=0.01];
+      bot_alu [shape=point, style=invis, width=0.01];
+      i [shape=circle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.22, label="", fixedsize=true];
+      a1 [shape=plaintext, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#B26A00" BGCOLOR="#FFF4E0"><TR><TD ALIGN="LEFT" BORDER="1" SIDES="RB" COLOR="#B26A00"><B>ref</B></TD><TD WIDTH="10"></TD></TR><TR><TD COLSPAN="2" CELLPADDING="6">SD08 Resgatar vantagem</TD></TR></TABLE>>];
+      a2 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<Exibir erro<BR/>(HTTP 422)>];
+      ff [shape=circle, style=filled, fillcolor="#FFFFFF", color="#1B2333", width=0.2, fixedsize=true, label="✕", fontsize=11];
+      a3 [shape=box, style="rounded,filled", fillcolor="#EAF5EA", color="#2E7D32", fontsize=11, margin="0.12,0.06", label=<Receber / baixar<BR/>o documento>];
+    }
+    subgraph cluster_svc {
+      label=<<B>TransacaoService</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_svc [shape=point, style=invis, width=0.01];
+      bot_svc [shape=point, style=invis, width=0.01];
+      s1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Resgate criado<BR/>(estado Solicitado – F1)>];
+      s2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<emissores.para(<BR/>vantagem.categoria)>];
+      s3 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<falhaNaEmissao → resgate<BR/>Cancelado (rollback do débito)>];
+      s4 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Persistir documento<BR/>resgate → Aguardando utilização>];
+    }
+    subgraph cluster_reg {
+      label=<<B>RegistroEmissores</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_reg [shape=point, style=invis, width=0.01];
+      bot_reg [shape=point, style=invis, width=0.01];
+      g1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Localizar emissor<BR/>no mapa por categoria>];
+      dg [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">categoria<BR/>registrada?</FONT>>];
+      g2 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<CategoriaSemEmissorException>];
+    }
+    subgraph cluster_emi {
+      label=<<B>EmissorDocumento<BR/>(creator concreto)</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_emi [shape=point, style=invis, width=0.01];
+      bot_emi [shape=point, style=invis, width=0.01];
+      e1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<emitir(resgate)<BR/>(template)>];
+      e2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<criarDocumento(resgate)<BR/>«factory method»>];
+    }
+    subgraph cluster_doc {
+      label=<<B>DocumentoResgate<BR/>(produto concreto)</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_doc [shape=point, style=invis, width=0.01];
+      bot_doc [shape=point, style=invis, width=0.01];
+      dc [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">polimorfismo</FONT>>];
+      d1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<CupomRestaurante<BR/>% ou valor + estabelecimento>];
+      d2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<ComprovanteMensalidade<BR/>valor + identificação do aluno>];
+      d3 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<VoucherProduto<BR/>produto + local de retirada>];
+      md [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true];
+      d4 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<gerarCodigo()<BR/>identificarResgate()>];
+    }
+    subgraph cluster_not {
+      label=<<B>NotificacaoService</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_not [shape=point, style=invis, width=0.01];
+      bot_not [shape=point, style=invis, width=0.01];
+      n1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Montar email com<BR/>documento.renderizarHtml()>];
+      dn [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">enviou?</FONT>>];
+      n2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Marcar Envio pendente<BR/>e agendar reenvio>];
+    }
+    subgraph cluster_emp {
+      label=<<B>Empresa parceira</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_emp [shape=point, style=invis, width=0.01];
+      bot_emp [shape=point, style=invis, width=0.01];
+      p1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Receber aviso<BR/>do resgate>];
+      p2 [shape=plaintext, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#B26A00" BGCOLOR="#FFF4E0"><TR><TD ALIGN="LEFT" BORDER="1" SIDES="RB" COLOR="#B26A00"><B>ref</B></TD><TD WIDTH="10"></TD></TR><TR><TD COLSPAN="2" CELLPADDING="6">F1 Confirmar<BR/>utilização</TD></TR></TABLE>>];
+      f [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    }
+    { rank=same; top_alu top_svc top_reg top_emi top_doc top_not top_emp }
+    { rank=same; bot_alu bot_svc bot_reg bot_emi bot_doc bot_not bot_emp }
+    top_alu -> top_svc [style=invis, weight=10];
+    bot_alu -> bot_svc [style=invis, weight=10];
+    top_svc -> top_reg [style=invis, weight=10];
+    bot_svc -> bot_reg [style=invis, weight=10];
+    top_reg -> top_emi [style=invis, weight=10];
+    bot_reg -> bot_emi [style=invis, weight=10];
+    top_emi -> top_doc [style=invis, weight=10];
+    bot_emi -> bot_doc [style=invis, weight=10];
+    top_doc -> top_not [style=invis, weight=10];
+    bot_doc -> bot_not [style=invis, weight=10];
+    top_not -> top_emp [style=invis, weight=10];
+    bot_not -> bot_emp [style=invis, weight=10];
+    { rank=same; i }
+    { rank=same; a1 }
+    { rank=same; s1 }
+    { rank=same; s2 g1 }
+    { rank=same; dg }
+    { rank=same; g2 e1 }
+    { rank=same; s3 e2 dc }
+    { rank=same; a2 d1 }
+    { rank=same; ff d2 }
+    { rank=same; d3 }
+    { rank=same; md }
+    { rank=same; d4 }
+    { rank=same; s4 n1 }
+    { rank=same; dn }
+    { rank=same; n2 }
+    { rank=same; a3 p1 }
+    { rank=same; p2 }
+    { rank=same; f }
+    top_alu -> i [style=invis, weight=4];
+    i -> a1 [style=invis, weight=4];
+    a1 -> a2 [style=invis, weight=4];
+    a2 -> ff [style=invis, weight=4];
+    ff -> a3 [style=invis, weight=4];
+    a3 -> bot_alu [style=invis, weight=4];
+    top_svc -> s1 [style=invis, weight=4];
+    s1 -> s2 [style=invis, weight=4];
+    s2 -> s3 [style=invis, weight=4];
+    s3 -> s4 [style=invis, weight=4];
+    s4 -> bot_svc [style=invis, weight=4];
+    top_reg -> g1 [style=invis, weight=4];
+    g1 -> dg [style=invis, weight=4];
+    dg -> g2 [style=invis, weight=4];
+    g2 -> bot_reg [style=invis, weight=4];
+    top_emi -> e1 [style=invis, weight=4];
+    e1 -> e2 [style=invis, weight=4];
+    e2 -> bot_emi [style=invis, weight=4];
+    top_doc -> dc [style=invis, weight=4];
+    dc -> d1 [style=invis, weight=4];
+    d1 -> d2 [style=invis, weight=4];
+    d2 -> d3 [style=invis, weight=4];
+    d3 -> md [style=invis, weight=4];
+    md -> d4 [style=invis, weight=4];
+    d4 -> bot_doc [style=invis, weight=4];
+    top_not -> n1 [style=invis, weight=4];
+    n1 -> dn [style=invis, weight=4];
+    dn -> n2 [style=invis, weight=4];
+    n2 -> bot_not [style=invis, weight=4];
+    top_emp -> p1 [style=invis, weight=4];
+    p1 -> p2 [style=invis, weight=4];
+    p2 -> f [style=invis, weight=4];
+    f -> bot_emp [style=invis, weight=4];
+    i -> a1;
+    a1 -> s1;
+    s1 -> s2;
+    s2 -> g1;
+    g1 -> dg;
+    dg -> g2 [xlabel=<[não] >];
+    g2 -> s3;
+    s3 -> a2;
+    a2 -> ff;
+    dg -> e1 [xlabel=< [sim]>];
+    e1 -> e2;
+    e2 -> dc;
+    dc -> d1 [xlabel=<[RESTAURANTE] >];
+    dc -> d2 [xlabel=<[MENSALIDADE] >];
+    dc -> d3 [xlabel=<[PRODUTO] >];
+    d1 -> md;
+    d2 -> md;
+    d3 -> md;
+    md -> d4;
+    d4 -> s4 [xlabel=<documento>];
+    s4 -> n1 [xlabel=<após commit>];
+    n1 -> dn;
+    dn -> n2 [xlabel=<[não] >];
+    dn -> a3 [xlabel=< [sim]>];
+    n2 -> a3 [xlabel=<reenvio ok<BR/>ou aba Cupons>];
+    n1 -> p1 [xlabel=<aviso à empresa>];
+    a3 -> p2 [xlabel=<apresenta<BR/>o código>];
+    p1 -> p2;
+    p2 -> f;
+  }
+}

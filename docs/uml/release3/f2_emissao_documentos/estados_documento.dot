@@ -1,0 +1,36 @@
+// DocumentoResgate – ciclo de vida do cupom / comprovante / voucher – Sistema de Moeda Estudantil, Release 3 (Lab05S01)
+// Gerado por docs/entrega/scripts/gerar_diagramas_lab05.py
+digraph EstadosDocumento {
+  graph [fontname="Helvetica", fontsize=13, rankdir=TB, pad=0.3, newrank=true, compound=true , nodesep=0.8, ranksep=0.7, splines=true];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=10.5, color="#404040", fontcolor="#1B2333", arrowsize=0.7];
+  subgraph cluster_frame {
+    label=<<TABLE BORDER="0" CELLPADDING="2"><TR><TD BORDER="1" SIDES="RB" COLOR="#2F5597"><B> stm </B></TD><TD ALIGN="LEFT"><B>  DocumentoResgate – ciclo de vida do cupom / comprovante / voucher</B></TD></TR></TABLE>>;
+    labeljust=l; color="#2F5597"; penwidth=1.4; margin=18;
+    ini [shape=circle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.22, label="", fixedsize=true];
+    subgraph cluster_ativo {
+      label=<<B>Válido</B>>; labeljust=l; style="rounded,filled"; fillcolor="#F7F9FC"; color="#2F5597"; penwidth=1.3; margin=16;
+      em [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2F5597" BGCOLOR="#EEF3FB"><TR><TD><B>Em emissão</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / emissor.criarDocumento(resgate)<BR ALIGN="LEFT"/>         (factory method por categoria)<BR ALIGN="LEFT"/>do / gerarCodigo(); identificarResgate();<BR ALIGN="LEFT"/>      preencherDadosEspecificos()<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+      disp [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2F5597" BGCOLOR="#EEF3FB"><TR><TD><B>Disponível</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / renderizarHtml() e anexar ao email<BR ALIGN="LEFT"/>entry / exibir na aba &quot;Cupons&quot; do aluno<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+      pend [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#B26A00" BGCOLOR="#FFF4E0"><TR><TD><B>Envio pendente</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / agendar reenvio (até 3 tentativas)<BR ALIGN="LEFT"/>(SMTP indisponível ou modo simulado)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+      ch [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true];
+    }
+    uti [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2E7D32" BGCOLOR="#EAF5EA"><TR><TD><B>Utilizado</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / carimbar &quot;UTILIZADO&quot; e data<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    inv [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#B3261E" BGCOLOR="#FCEBEA"><TR><TD><B>Invalidado</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / carimbar &quot;CANCELADO&quot;<BR ALIGN="LEFT"/>entry / remover da carteira do aluno<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    ven [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#B26A00" BGCOLOR="#FFF4E0"><TR><TD><B>Vencido</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / carimbar &quot;EXPIRADO&quot;<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    f1 [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    f2 [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    f3 [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    ini -> em [label=<resgate entra em<BR ALIGN="LEFT"/>Aguardando utilização (F1)<BR ALIGN="LEFT"/>>];
+    em -> ch [label=<documento montado<BR ALIGN="LEFT"/>/ enviarPorEmail()<BR ALIGN="LEFT"/>>];
+    ch -> disp [label=<[email enviado]<BR ALIGN="LEFT"/>>];
+    ch -> pend [label=<[falha no envio]<BR ALIGN="LEFT"/>>];
+    pend -> disp [label=<reenviar() [tentativas &lt; 3]<BR ALIGN="LEFT"/>>];
+    disp -> uti [label=<resgateConfirmado (F1)<BR ALIGN="LEFT"/>>, ltail=cluster_ativo];
+    disp -> inv [label=<resgateCancelado (F1)<BR ALIGN="LEFT"/>>, ltail=cluster_ativo];
+    disp -> ven [label=<resgateExpirado (F1)<BR ALIGN="LEFT"/>>, ltail=cluster_ativo];
+    uti -> f1; inv -> f2; ven -> f3;
+    { rank=same; uti; inv; ven }
+    n1 [shape=note, style=filled, fillcolor="#FFFDE7", color="#C9B458", fontsize=10.5, label=<<TABLE BORDER="0" CELLPADDING="2"><TR><TD ALIGN="LEFT" BALIGN="LEFT">O documento acompanha o resgate: as transições de saída<BR ALIGN="LEFT"/>do estado composto Válido valem para qualquer subestado<BR ALIGN="LEFT"/>(inclusive Envio pendente). O aluno sempre pode baixar<BR ALIGN="LEFT"/>o documento na aba Cupons, mesmo sem o email.<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+}

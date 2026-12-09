@@ -1,0 +1,38 @@
+// RegistroOperacao – ciclo de vida de uma operação de moedas – Sistema de Moeda Estudantil, Release 3 (Lab05S01)
+// Gerado por docs/entrega/scripts/gerar_diagramas_lab05.py
+digraph EstadosOperacao {
+  graph [fontname="Helvetica", fontsize=13, rankdir=TB, pad=0.3, newrank=true, compound=true , nodesep=0.85, ranksep=0.7, splines=true];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=10.5, color="#404040", fontcolor="#1B2333", arrowsize=0.7];
+  subgraph cluster_frame {
+    label=<<TABLE BORDER="0" CELLPADDING="2"><TR><TD BORDER="1" SIDES="RB" COLOR="#2F5597"><B> stm </B></TD><TD ALIGN="LEFT"><B>  RegistroOperacao – ciclo de vida de uma operação de moedas</B></TD></TR></TABLE>>;
+    labeljust=l; color="#2F5597"; penwidth=1.4; margin=18;
+    ini [shape=circle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.22, label="", fixedsize=true];
+    reg [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2F5597" BGCOLOR="#EEF3FB"><TR><TD><B>Registrada</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / gravar tipo, parâmetros, solicitante<BR ALIGN="LEFT"/>         e dataSolicitacao<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    ch [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true];
+    pen [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2F5597" BGCOLOR="#EEF3FB"><TR><TD><B>Pendente</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">do / aguardar dataAgendada<BR ALIGN="LEFT"/>(envio de moedas agendado)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    exe [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2F5597" BGCOLOR="#EEF3FB"><TR><TD><B>Em execução</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">do / comando.executar()<BR ALIGN="LEFT"/>      (transação + lock das contas)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    efe [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#2E7D32" BGCOLOR="#EAF5EA"><TR><TD><B>Efetivada</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / vincular Transacao gerada<BR ALIGN="LEFT"/>entry / registrar dataExecucao<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    fal [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#B3261E" BGCOLOR="#FCEBEA"><TR><TD><B>Falhou</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / registrar motivo da falha<BR ALIGN="LEFT"/>(ex.: saldo insuficiente na data)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    can [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#B3261E" BGCOLOR="#FCEBEA"><TR><TD><B>Cancelada</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / registrar quem cancelou<BR ALIGN="LEFT"/>(nada foi movimentado)<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    est [shape=plaintext, label=<<TABLE BORDER="1" STYLE="ROUNDED" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#B26A00" BGCOLOR="#FFF4E0"><TR><TD><B>Estornada</B></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10.5">entry / vincular a operação compensatória<BR ALIGN="LEFT"/>         (tipo ESTORNO, operacaoOriginal = esta)<BR ALIGN="LEFT"/>a transação original é preservada<BR ALIGN="LEFT"/></FONT></TD></TR></TABLE>>];
+    f1 [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    f2 [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    f3 [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    f4 [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    ini -> reg [label=<submeter(comando, solicitante)<BR ALIGN="LEFT"/>>];
+    reg -> ch [label=<<BR ALIGN="LEFT"/>>];
+    ch -> pen [label=<[agendada para<BR ALIGN="LEFT"/>data futura]<BR ALIGN="LEFT"/>>];
+    ch -> exe [label=<[imediata]<BR ALIGN="LEFT"/>>];
+    pen -> exe [label=<when(agora ≥ dataAgendada)<BR ALIGN="LEFT"/>(job do agendador)<BR ALIGN="LEFT"/>>];
+    pen -> can [label=<cancelar(solicitante)<BR ALIGN="LEFT"/>[solicitante ∨ admin]<BR ALIGN="LEFT"/>>];
+    exe -> efe [label=<[regras atendidas]<BR ALIGN="LEFT"/>>];
+    exe -> fal [label=<[regra de negócio violada]<BR ALIGN="LEFT"/>/ rollback<BR ALIGN="LEFT"/>>];
+    efe -> est [label=<estornar(admin, motivo)<BR ALIGN="LEFT"/>[comando.podeEstornar()]<BR ALIGN="LEFT"/>/ executar comando compensatório<BR ALIGN="LEFT"/>>];
+    est -> f1; fal -> f2; can -> f3;
+    efe -> f4 [label=<[não estornável:<BR ALIGN="LEFT"/>ESTORNO, resgate Confirmado]<BR ALIGN="LEFT"/>>];
+    { rank=same; fal; est; can }
+    n1 [shape=note, style=filled, fillcolor="#FFFDE7", color="#C9B458", fontsize=10.5, label=<<TABLE BORDER="0" CELLPADDING="2"><TR><TD ALIGN="LEFT" BALIGN="LEFT">Estorno nunca apaga a transação original:<BR ALIGN="LEFT"/>gera uma nova operação ESTORNO (também<BR ALIGN="LEFT"/>Registrada → Em execução → Efetivada) que<BR ALIGN="LEFT"/>aponta para a original. Um ESTORNO não pode<BR ALIGN="LEFT"/>ser estornado.<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    n1 -> est [style=dashed, arrowhead=none, color="#C9B458", constraint=false];
+  }
+}

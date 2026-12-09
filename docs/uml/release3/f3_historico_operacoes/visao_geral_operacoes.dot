@@ -1,0 +1,186 @@
+// Visão geral – histórico e reversão de operações (Command) – Sistema de Moeda Estudantil, Release 3 (Lab05S01)
+// Gerado por docs/entrega/scripts/gerar_diagramas_lab05.py
+digraph VisaoOperacoes {
+  graph [fontname="Helvetica", fontsize=13, rankdir=TB, pad=0.3, newrank=true, compound=true , nodesep=0.35, ranksep=0.34, splines=spline];
+  node  [fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=10.5, color="#404040", fontcolor="#1B2333", arrowsize=0.7];
+  subgraph cluster_frame {
+    label=<<TABLE BORDER="0" CELLPADDING="2"><TR><TD BORDER="1" SIDES="RB" COLOR="#2F5597"><B> sd </B></TD><TD ALIGN="LEFT"><B>  Visão geral – histórico e reversão de operações (Command)</B></TD></TR></TABLE>>;
+    labeljust=l; color="#2F5597"; penwidth=1.4; margin=18;
+    subgraph cluster_sol {
+      label=<<B>Solicitante<BR/>(professor / aluno)</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_sol [shape=point, style=invis, width=0.01];
+      bot_sol [shape=point, style=invis, width=0.01];
+      i [shape=circle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.22, label="", fixedsize=true];
+      s1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Solicitar operação<BR/>(enviar moedas, resgatar;<BR/>agora ou agendada)>];
+      ds [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">desiste antes<BR/>da data?</FONT>>];
+      s2 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<Exibir erro (422)>];
+      ff2 [shape=circle, style=filled, fillcolor="#FFFFFF", color="#1B2333", width=0.2, fixedsize=true, label="✕", fontsize=11];
+      s3 [shape=box, style="rounded,filled", fillcolor="#EAF5EA", color="#2E7D32", fontsize=11, margin="0.12,0.06", label=<Ver no histórico<BR/>/ extrato>];
+    }
+    subgraph cluster_ctl {
+      label=<<B>Controller<BR/>(client do Command)</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_ctl [shape=point, style=invis, width=0.01];
+      bot_ctl [shape=point, style=invis, width=0.01];
+      c1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Criar comando concreto<BR/>EnviarMoedasCommand /<BR/>ResgatarVantagemCommand>];
+    }
+    subgraph cluster_inv {
+      label=<<B>GerenciadorOperacoes<BR/>(invoker)</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_inv [shape=point, style=invis, width=0.01];
+      bot_inv [shape=point, style=invis, width=0.01];
+      v1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<submeter(cmd, solicitante)>];
+      dv [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">agendada?</FONT>>];
+      v2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<cancelar(id, solicitante)>];
+      sg [shape=cds, style=filled, fillcolor="#FFF4E0", color="#B26A00", fontsize=11, label=<data chegou (job)>];
+      mv [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true];
+      v3 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<estornar(id, admin, motivo)>];
+    }
+    subgraph cluster_cmd {
+      label=<<B>OperacaoMoeda<BR/>(comando concreto)</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_cmd [shape=point, style=invis, width=0.01];
+      bot_cmd [shape=point, style=invis, width=0.01];
+      k1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<executar():<BR/>validar regras>];
+      dk [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">sucesso?</FONT>>];
+      k2 [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">podeEstornar()?</FONT>>];
+      k3 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<gerarEstorno():<BR/>EstornoCommand<BR/>(compensatório)>];
+    }
+    subgraph cluster_rec {
+      label=<<B>Receptores<BR/>(Professor, Aluno, Resgate)</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_rec [shape=point, style=invis, width=0.01];
+      bot_rec [shape=point, style=invis, width=0.01];
+      r1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Debitar / creditar saldos<BR/>(lock pessimista)>];
+      r2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Movimentação inversa<BR/>(resgate: estado.cancelar – F1)>];
+    }
+    subgraph cluster_his {
+      label=<<B>HistoricoOperacoes<BR/>(RegistroOperacao)</B>>; labelloc=t; style="filled"; fillcolor="#FFFFFF"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_his [shape=point, style=invis, width=0.01];
+      bot_his [shape=point, style=invis, width=0.01];
+      h1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Gravar Registrada<BR/>(tipo, parâmetros JSON)>];
+      h2 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Pendente>];
+      h3 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<Cancelada>];
+      ff1 [shape=circle, style=filled, fillcolor="#FFFFFF", color="#1B2333", width=0.2, fixedsize=true, label="✕", fontsize=11];
+      h4 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<Falhou + motivo>];
+      h5 [shape=box, style="rounded,filled", fillcolor="#EAF5EA", color="#2E7D32", fontsize=11, margin="0.12,0.06", label=<Efetivada<BR/>+ Transacao vinculada>];
+      h6 [shape=box, style="rounded,filled", fillcolor="#EAF5EA", color="#2E7D32", fontsize=11, margin="0.12,0.06", label=<ESTORNO Efetivada →<BR/>original; original = Estornada>];
+    }
+    subgraph cluster_adm {
+      label=<<B>Administrador</B>>; labelloc=t; style="filled"; fillcolor="#F7F9FC"; color="#9FB3D1"; penwidth=1; margin=10; fontsize=12.5;
+      top_adm [shape=point, style=invis, width=0.01];
+      bot_adm [shape=point, style=invis, width=0.01];
+      da [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true, xlabel=<<FONT POINT-SIZE="10">pedido de<BR/>estorno?</FONT>>];
+      a1 [shape=box, style="rounded,filled", fillcolor="#EEF3FB", color="#2F5597", fontsize=11, margin="0.12,0.06", label=<Consultar histórico e<BR/>solicitar estorno com motivo>];
+      a2 [shape=box, style="rounded,filled", fillcolor="#FCEBEA", color="#B3261E", fontsize=11, margin="0.12,0.06", label=<Estorno recusado (422)<BR/>ex.: aluno já gastou as<BR/>moedas, resgate Confirmado>];
+      m [shape=diamond, style=filled, fillcolor="#FFFFFF", color="#404040", width=0.34, height=0.34, label="", fixedsize=true];
+      f [shape=doublecircle, style=filled, fillcolor="#1B2333", color="#1B2333", width=0.17, label="", fixedsize=true];
+    }
+    { rank=same; top_sol top_ctl top_inv top_cmd top_rec top_his top_adm }
+    { rank=same; bot_sol bot_ctl bot_inv bot_cmd bot_rec bot_his bot_adm }
+    top_sol -> top_ctl [style=invis, weight=10];
+    bot_sol -> bot_ctl [style=invis, weight=10];
+    top_ctl -> top_inv [style=invis, weight=10];
+    bot_ctl -> bot_inv [style=invis, weight=10];
+    top_inv -> top_cmd [style=invis, weight=10];
+    bot_inv -> bot_cmd [style=invis, weight=10];
+    top_cmd -> top_rec [style=invis, weight=10];
+    bot_cmd -> bot_rec [style=invis, weight=10];
+    top_rec -> top_his [style=invis, weight=10];
+    bot_rec -> bot_his [style=invis, weight=10];
+    top_his -> top_adm [style=invis, weight=10];
+    bot_his -> bot_adm [style=invis, weight=10];
+    { rank=same; i }
+    { rank=same; s1 }
+    { rank=same; c1 }
+    { rank=same; v1 h1 }
+    { rank=same; dv }
+    { rank=same; h2 }
+    { rank=same; ds }
+    { rank=same; v2 }
+    { rank=same; h3 sg }
+    { rank=same; ff1 mv k1 }
+    { rank=same; r1 }
+    { rank=same; dk }
+    { rank=same; h4 }
+    { rank=same; s2 h5 }
+    { rank=same; ff2 s3 }
+    { rank=same; da }
+    { rank=same; a1 }
+    { rank=same; v3 }
+    { rank=same; k2 }
+    { rank=same; a2 k3 }
+    { rank=same; r2 }
+    { rank=same; h6 }
+    { rank=same; m }
+    { rank=same; f }
+    top_sol -> i [style=invis, weight=4];
+    i -> s1 [style=invis, weight=4];
+    s1 -> ds [style=invis, weight=4];
+    ds -> s2 [style=invis, weight=4];
+    s2 -> ff2 [style=invis, weight=4];
+    ff2 -> s3 [style=invis, weight=4];
+    s3 -> bot_sol [style=invis, weight=4];
+    top_ctl -> c1 [style=invis, weight=4];
+    c1 -> bot_ctl [style=invis, weight=4];
+    top_inv -> v1 [style=invis, weight=4];
+    v1 -> dv [style=invis, weight=4];
+    dv -> v2 [style=invis, weight=4];
+    v2 -> sg [style=invis, weight=4];
+    sg -> mv [style=invis, weight=4];
+    mv -> v3 [style=invis, weight=4];
+    v3 -> bot_inv [style=invis, weight=4];
+    top_cmd -> k1 [style=invis, weight=4];
+    k1 -> dk [style=invis, weight=4];
+    dk -> k2 [style=invis, weight=4];
+    k2 -> k3 [style=invis, weight=4];
+    k3 -> bot_cmd [style=invis, weight=4];
+    top_rec -> r1 [style=invis, weight=4];
+    r1 -> r2 [style=invis, weight=4];
+    r2 -> bot_rec [style=invis, weight=4];
+    top_his -> h1 [style=invis, weight=4];
+    h1 -> h2 [style=invis, weight=4];
+    h2 -> h3 [style=invis, weight=4];
+    h3 -> ff1 [style=invis, weight=4];
+    ff1 -> h4 [style=invis, weight=4];
+    h4 -> h5 [style=invis, weight=4];
+    h5 -> h6 [style=invis, weight=4];
+    h6 -> bot_his [style=invis, weight=4];
+    top_adm -> da [style=invis, weight=4];
+    da -> a1 [style=invis, weight=4];
+    a1 -> a2 [style=invis, weight=4];
+    a2 -> m [style=invis, weight=4];
+    m -> f [style=invis, weight=4];
+    f -> bot_adm [style=invis, weight=4];
+    i -> s1;
+    s1 -> c1 [xlabel=<requisição REST>];
+    c1 -> v1;
+    v1 -> h1;
+    v1 -> dv;
+    dv -> h2 [xlabel=< [sim]>];
+    h2 -> ds;
+    ds -> v2 [xlabel=< [sim]>];
+    v2 -> h3;
+    h3 -> ff1;
+    ds -> sg [xlabel=<[não] >];
+    sg -> mv;
+    dv -> mv [xlabel=<[não] >];
+    mv -> k1;
+    k1 -> r1;
+    r1 -> dk;
+    dk -> h4 [xlabel=<[não] / rollback>];
+    h4 -> s2;
+    s2 -> ff2;
+    dk -> h5 [xlabel=< [sim]>];
+    h5 -> s3;
+    h5 -> da;
+    da -> a1 [xlabel=<[sim] >];
+    da -> m [xlabel=< [não]>];
+    a1 -> v3;
+    v3 -> k2;
+    k2 -> a2 [xlabel=<[não] >];
+    k2 -> k3 [xlabel=< [sim]>];
+    k3 -> r2;
+    r2 -> h6;
+    a2 -> m;
+    h6 -> m;
+    m -> f;
+  }
+}
